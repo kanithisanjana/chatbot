@@ -60,22 +60,17 @@ This hybrid approach improves answer quality, reduces hallucinations, and provid
 # 📂 Project Structure
 
 ```text
-AI_CHATBOT_PROJECT/
-│
-├── backend/
-│   ├── app.py
-│   ├── chatbot.py
-│   ├── knowledge_base.py
-│   ├── database.py
-│   ├── chatbot.db
-│   └── requirements.txt
-│
-├── frontend/
-│   ├── index.html
-│   ├── style.css
-│   └── script.js
-│
-└── README.md
+chatbot/
+├── app.py
+├── chatbot.py
+├── knowledge_base.py
+├── database.py
+├── chatbot.db
+├── requirements.txt
+├── index.html
+├── style.css
+├── script.js
+└── render.yaml
 ```
 
 ---
@@ -115,9 +110,9 @@ Return Response
 ## Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/intelligent-ai-assistant.git
+git clone https://github.com/kanithisanjana/chatbot.git
 
-cd intelligent-ai-assistant
+cd chatbot
 ```
 
 ---
@@ -125,32 +120,18 @@ cd intelligent-ai-assistant
 ## Install Required Packages
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-or
+Start the app (it downloads the FLAN-T5 model during startup):
 
 ```bash
-py -m pip install fastapi uvicorn transformers torch nltk wikipedia python-multipart
+uvicorn app:app --reload
 ```
 
----
-
-# ▶️ Running the Backend
-
-Navigate to backend directory:
-
-```bash
-cd backend
-```
-
-Start FastAPI server:
-
-```bash
-py -m uvicorn app:app --reload
-```
-
-Server URL:
+Open the app:
 
 ```text
 http://127.0.0.1:8000
@@ -162,41 +143,34 @@ API Documentation:
 http://127.0.0.1:8000/docs
 ```
 
----
+The frontend is served by FastAPI, so it uses the same origin as the API.
 
-# 🌐 Running the Frontend
+## Deploying on Render
 
-Open:
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint** and select this repository. Render reads `render.yaml` to build and start the web service.
+3. Choose an instance with at least 2 GB of RAM for the Transformers model. Startup downloads the model and can take several minutes.
+4. Open the service URL to use the chatbot. Use `/docs` for the API docs and `/health` for the health check.
 
-```text
-frontend/index.html
-```
-
-or
-
-Use VS Code Live Server:
-
-```text
-Right Click → Open with Live Server
-```
+The SQLite database is stored on the service filesystem. On Render instances without a persistent disk, chat history may be lost when the service restarts or redeploys.
 
 ---
 
 # 📡 API Endpoints
 
-## Home Endpoint
+## Health Endpoint
 
 ### Request
 
 ```http
-GET /
+GET /health
 ```
 
 ### Response
 
 ```json
 {
-    "message": "AI Assistant Running"
+    "message": "Chatbot API Running"
 }
 ```
 
